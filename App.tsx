@@ -12,7 +12,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="w-full h-screen bg-black overflow-hidden selection:bg-primary selection:text-black">
+    <div className="w-full min-h-screen bg-black overflow-y-auto selection:bg-primary selection:text-black">
       <AnimatePresence mode="wait">
         {isBooting ? (
           <motion.div 

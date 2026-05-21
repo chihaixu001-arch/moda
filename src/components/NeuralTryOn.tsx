@@ -23,9 +23,10 @@ const PRESET_MODELS: Model[] = [
 
 interface NeuralTryOnProps {
   preloadedDesign?: string | null;
+  activeBrandDNA?: { aesthetic: string; colors: string[]; materials: string[] };
 }
 
-export const NeuralTryOn: React.FC<NeuralTryOnProps> = ({ preloadedDesign }) => {
+export const NeuralTryOn: React.FC<NeuralTryOnProps> = ({ preloadedDesign, activeBrandDNA }) => {
   const [selectedModel, setSelectedModel] = useState<Model>(PRESET_MODELS[1]);
   const [garmentImage, setGarmentImage] = useState<string | null>(preloadedDesign || null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -40,6 +41,13 @@ export const NeuralTryOn: React.FC<NeuralTryOnProps> = ({ preloadedDesign }) => 
       setResultImage(null);
     }
   }, [preloadedDesign]);
+
+  // React to DNA changes: could suggest presets or modify generation params
+  useEffect(() => {
+     if (activeBrandDNA) {
+        console.log("Try-On reacting to DNA:", activeBrandDNA);
+     }
+  }, [activeBrandDNA]);
 
   const onDrop = (acceptedFiles: File[]) => {
     const file = acceptedFiles[0];

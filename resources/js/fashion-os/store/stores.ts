@@ -1,6 +1,4 @@
-export const assistantStore = {};
-export const collectionStore = {};
-export const designStore = {};
-export const tryOnStore = {};
-export const runtimeStore = {};
-export const trendStore = {};
+
+export const brandStore = {
+  selectedBrand: null as any | null,
+};

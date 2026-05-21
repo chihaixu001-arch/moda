@@ -1,26 +1,84 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { LuxuryTypography } from '../../design-system/LuxuryTypography';
 import { PromptComposer } from './PromptComposer';
 import { GlassCard } from '../../design-system/GlassCard';
 import { motion } from 'motion/react';
-import { Image as ImageIcon, Layout, Box, Sparkles, Wand2 } from 'lucide-react';
+import { Image as ImageIcon, Layout, Box, Sparkles, Wand2, Activity } from 'lucide-react';
 
-export const DesignStudio: React.FC = () => {
+interface DesignStudioProps {
+  brand?: any;
+}
+
+export const DesignStudio: React.FC<DesignStudioProps> = ({ brand }) => {
+  const [pipeline, setPipeline] = useState<any>(null);
+  const [lora, setLora] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchStatus = async () => {
+      const resp = await fetch('/api/fashion/pipeline-status');
+      if (resp.ok) setPipeline(await resp.json());
+    };
+    fetchStatus();
+    const interval = setInterval(fetchStatus, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (brand) {
+      fetch(`/api/fashion/lora-config/${brand.name || brand.brand}`)
+        .then(res => res.json())
+        .then(setLora);
+    }
+  }, [brand]);
+
   return (
     <div className="p-12 lg:p-24 space-y-24 max-w-[1800px] mx-auto">
+        {/* Real-time Feedback Overlay */}
+      {pipeline && (
+        <motion.div 
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="fixed right-12 bottom-12 p-6 bg-white/80 border border-black/10 backdrop-blur-xl rounded-3xl z-50 min-w-[300px] shadow-lg"
+        >
+           <div className="flex items-center gap-3 mb-4">
+              <Activity size={16} className="text-primary animate-pulse" />
+              <span className="text-[10px] font-black uppercase tracking-widest text-black">Neural_Pipeline_Status</span>
+           </div>
+           <div className="space-y-3">
+              <div className="flex justify-between text-[10px]">
+                 <span className="text-zinc-500">GPU LOAD</span>
+                 <span className="text-black font-mono">{pipeline.gpuUtilization}%</span>
+              </div>
+              <div className="flex justify-between text-[10px]">
+                 <span className="text-zinc-500">VRAM</span>
+                 <span className="text-black font-mono">{pipeline.vramUsage}GB</span>
+              </div>
+              {lora && (
+                <div className="pt-3 border-t border-black/10 mt-3">
+                   <p className="text-[9px] text-zinc-500 uppercase tracking-widest mb-1">Active LoRA</p>
+                   <p className="text-[10px] font-mono text-black font-bold">{lora.model}</p>
+                   <p className="text-[9px] text-zinc-400">Weight: {lora.weight}</p>
+                </div>
+              )}
+           </div>
+        </motion.div>
+      )}
+
       {/* Header */}
       <div className="space-y-8">
         <div className="flex items-center gap-4">
            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-           <LuxuryTypography variant="label" className="text-primary italic animate-pulse tracking-[0.5em]">Neural_Inspiration_Engine // LOADED</LuxuryTypography>
+           <LuxuryTypography variant="label" className="text-primary italic animate-pulse tracking-[0.5em]">
+             {brand ? `NEURAL_DNA_${brand.name.toUpperCase()}` : 'Neural_Inspiration_Engine // LOADED'}
+           </LuxuryTypography>
            <div className="h-px flex-1 bg-gradient-to-l from-transparent via-white/10 to-transparent" />
         </div>
         <div className="flex flex-col items-center text-center space-y-8">
            <LuxuryTypography variant="h1" className="text-[12rem] leading-[0.8] mix-blend-difference font-normal lowercase italic tracking-[-0.05em]">
-              Design_Studio
+              {brand ? brand.name : 'Design_Studio'}
            </LuxuryTypography>
            <p className="max-w-2xl text-zinc-500 text-lg font-medium leading-relaxed uppercase tracking-wider">
-              Transform conceptual DNA into high-fidelity fashion assets using our cross-model neural fabric.
+              {brand ? `DNA: ${brand.dna.aesthetic}` : 'Transform conceptual DNA into high-fidelity fashion assets using our cross-model neural fabric.'}
            </p>
         </div>
       </div>

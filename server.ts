@@ -176,6 +176,53 @@ function simulateTaskProcessing(taskId: string) {
 
 // --- API Endpoints ---
 
+// Pipeline Status
+app.get("/api/fashion/pipeline-status", (req, res) => {
+  const gpuUtilization = REGISTRY.workers.length > 0
+    ? REGISTRY.workers.reduce((acc, w) => acc + w.load, 0) / REGISTRY.workers.length
+    : 0;
+
+  const vramUsage = REGISTRY.workers.length > 0
+    ? REGISTRY.workers.reduce((acc, w) => acc + (w.gpu_memory * (w.load / 100)), 0) / 1024 / 1024
+    : 0;
+
+  res.json({
+    scrapingThroughput: 12.5, 
+    embeddingThroughput: 8.2,
+    gpuUtilization: Math.round(gpuUtilization),
+    vramUsage: parseFloat(vramUsage.toFixed(1)),
+    queueStatus: {
+      generation: TASK_QUEUE.filter(t => t.status === 'generating' || t.status === 'queued').length,
+      embedding: 0,
+      scraping: 0
+    }
+  });
+});
+
+// Dataset API
+app.get("/api/fashion/dataset", (req, res) => {
+  res.json([
+    { brand: 'Dior', title: 'SS25 Runway Blazer', url: 'https://picsum.photos/seed/d1/400/400' },
+    { brand: 'Zara', title: 'Minimal Jacket', url: 'https://picsum.photos/seed/z1/400/400' },
+    { brand: 'Balmain', title: 'Structured Top', url: 'https://picsum.photos/seed/b1/400/400' },
+    { brand: 'Rick Owens', title: 'Dark Gown', url: 'https://picsum.photos/seed/ro1/400/400' },
+  ]);
+});
+
+// LoRA Config API
+app.get("/api/fashion/lora-config/:brand", (req, res) => {
+  const brand = req.params.brand;
+  // Simulated LoRA retrieval based on "Brand DNA"
+  const loras: Record<string, any> = {
+    'Dior': { model: 'lora/dior-ss25-refined', alpha: 0.75, weight: 0.8 },
+    'Zara': { model: 'lora/zara-fast-minimal', alpha: 0.5, weight: 0.6 },
+    'Balmain': { model: 'lora/balmain-struct-gold', alpha: 0.85, weight: 0.9 },
+    'Rick Owens': { model: 'lora/rick-drapery-dark', alpha: 0.6, weight: 0.7 }
+  };
+  
+  res.json(loras[brand] || { model: 'base', alpha: 0.5, weight: 0.5 });
+});
+
 // Runtime & Health
 app.get("/api/fashion/runtime/health", (req, res) => {
   res.json({

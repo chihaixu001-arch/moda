@@ -36,14 +36,14 @@ export const FashionOSLayout: React.FC<FashionOSLayoutProps> = ({
   }, []);
 
   return (
-    <div className="min-h-screen text-white relative flex flex-col bg-[#050505] selection:bg-primary selection:text-black">
+    <div className="min-h-screen text-black relative flex flex-col bg-white selection:bg-primary selection:text-white">
       <CinematicBackground />
       <Topbar />
       
       <div className="flex flex-1 relative min-h-0">
         <Sidebar activeTab={activeTab} onSelect={onTabChange} />
         
-        <main className="flex-1">
+        <main className="flex-1 overflow-y-auto w-full md:px-8 xl:pr-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -58,22 +58,24 @@ export const FashionOSLayout: React.FC<FashionOSLayoutProps> = ({
           </AnimatePresence>
         </main>
 
-        <div className="hidden xl:block w-[450px] border-l border-white/5 sticky top-24 h-[calc(100vh-96px)] p-8">
-           <div className="h-full glass-dark rounded-[48px] border border-white/5 p-10 overflow-hidden">
-              <FashionAssistant />
+        <div className="hidden 2xl:block w-[400px] border-l border-black/5 flex-shrink-0">
+           <div className="h-full sticky top-0 p-8">
+             <div className="h-full glass rounded-[48px] border border-black/5 p-10 overflow-hidden">
+                <FashionAssistant />
+             </div>
            </div>
         </div>
       </div>
 
       {/* Dock */}
       <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100]">
-        <div className="glass-dark border border-white/10 rounded-full px-8 py-4 flex items-center gap-8 shadow-2xl">
-          {['try-on', 'design', 'collection'].map((id) => (
+        <div className="glass border border-black/10 rounded-full px-8 py-4 flex items-center gap-8 shadow-2xl">
+          {['dataset', 'try-on', 'design', 'collection'].map((id) => (
             <button
               key={id}
               onClick={() => onTabChange(id)}
               className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
-                activeTab === id ? 'bg-primary text-black' : 'hover:bg-white/5 text-zinc-500'
+                activeTab === id ? 'bg-primary text-white' : 'hover:bg-black/5 text-zinc-500'
               }`}
             >
               <div className="w-6 h-6 border-2 border-current rounded-lg" />

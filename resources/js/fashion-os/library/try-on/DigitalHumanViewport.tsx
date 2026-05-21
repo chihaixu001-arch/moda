@@ -8,23 +8,13 @@ import { RefreshCw, Activity, Maximize2 } from 'lucide-react';
 import { LuxuryTypography } from '../../design-system/LuxuryTypography';
 
 const HumanModel3D = ({ url, onSelect, activeMesh }: { url?: string, onSelect: (mesh: any) => void, activeMesh: any }) => {
-  const { scene } = useGLTF(url || 'https://vazxmixjsiawhamofees.supabase.co/storage/v1/object/public/models/bear/model.gltf');
-  
-  React.useEffect(() => {
-    scene.traverse((child: any) => {
-      if (child.isMesh) {
-        child.material.emissive.set(child === activeMesh ? '#00b8d9' : '#000');
-        child.material.emissiveIntensity = child === activeMesh ? 2 : 0;
-      }
-    });
-  }, [activeMesh, scene]);
-
-  const onClickHandler = (e: any) => {
-    e.stopPropagation();
-    onSelect(e.object);
-  };
-
-  return <primitive object={scene} scale={2.5} position={[0, -1, 0]} onClick={onClickHandler} />;
+  // Model loading disabled temporarily due to link issues.
+  return (
+    <mesh>
+      <boxGeometry args={[1, 1, 1]} />
+      <meshBasicMaterial color="#ffffff" wireframe />
+    </mesh>
+  );
 };
 
 export const DigitalHumanViewport: React.FC<{ onPartSelect: (data: any) => void }> = ({ onPartSelect }) => {

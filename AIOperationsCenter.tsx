@@ -50,7 +50,7 @@ export const AIOperationsCenter: React.FC<AIOperationsCenterProps> = ({
   const [memory, setMemory] = useState<any>(null);
   const [stats, setStats] = useState<any>(null);
   const [logs, setLogs] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'matrix' | 'tryon' | 'studio' | 'agents' | 'memory' | 'logs'>('matrix');
+  const [activeTab, setActiveTab] = useState<'matrix' | 'tryon' | 'studio' | 'agents' | 'memory' | 'logs' | 'commerce'>('matrix');
   const [isExecuting, setIsExecuting] = useState<string | null>(null);
   const [scrapeUrl, setScrapeUrl] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -472,7 +472,7 @@ export const AIOperationsCenter: React.FC<AIOperationsCenterProps> = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
             >
-              <NeuralTryOn preloadedDesign={preloadedDesign} />
+              <NeuralTryOn preloadedDesign={preloadedDesign} activeBrandDNA={selectedSource?.dna} />
             </motion.div>
           )}
 
@@ -483,7 +483,7 @@ export const AIOperationsCenter: React.FC<AIOperationsCenterProps> = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
             >
-              <DigitalHumanStudio />
+              <DigitalHumanStudio activeBrandDNA={selectedSource?.dna} />
             </motion.div>
           )}
 

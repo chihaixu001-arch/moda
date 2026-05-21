@@ -43,7 +43,11 @@ const ASSETS: Asset[] = [
   { id: 'a8', type: 'OUTER', name: 'Reflective Trench', image: 'https://picsum.photos/seed/a8/400/400', style: 'Visibility', sku: 'SKU-RTR-03', material: 'Lidar-Reactive Fabric', weight: '920g' },
 ];
 
-export const DigitalHumanStudio: React.FC = () => {
+interface DigitalHumanStudioProps {
+  activeBrandDNA?: { aesthetic: string; colors: string[]; materials: string[] };
+}
+
+export const DigitalHumanStudio: React.FC<DigitalHumanStudioProps> = ({ activeBrandDNA }) => {
   const [selectedHuman, setSelectedHuman] = useState<HumanModel>(HUMAN_MODELS[0]);
   const [outfit, setOutfit] = useState<Record<string, Asset>>({});
   const [isGenerating, setIsGenerating] = useState(false);
@@ -56,6 +60,14 @@ export const DigitalHumanStudio: React.FC = () => {
   const [progress, setProgress] = useState(0);
   const [rotation, setRotation] = useState(0);
   const [selectedGarment, setSelectedGarment] = useState<Asset | null>(null);
+
+  // React to DNA changes: could suggest presets or modify generation params
+  useEffect(() => {
+     if (activeBrandDNA) {
+        console.log("Studio reacting to DNA:", activeBrandDNA);
+        setStylePreset(activeBrandDNA.aesthetic);
+     }
+  }, [activeBrandDNA]);
 
   const toggleAsset = (asset: Asset) => {
     setOutfit(prev => {
